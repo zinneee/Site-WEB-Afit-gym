@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AFIT GYM — Welcome Home, Champion</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;1,300;1,600&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --red: #D42B2B;
+    --red-bright: #FF3333;
+    --red-dark: #8B1A1A;
+    --black: #0A0A0A;
+    --black-mid: #111111;
+    --black-light: #1A1A1A;
+    --white: #F5F0EB;
+    --gray: #888;
+    --gray-light: #ccc;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  .cursor {
+    position: fixed;
+    width: 10px; height: 10px;
+    background: var(--red-bright);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width 0.2s ease, height 0.2s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(212,43,43,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: width 0.3s ease, height 0.3s ease;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 24px 48px;
+    background: linear-gradient(to bottom, rgba(10,10,10,0.95) 0%, transparent 100%);
+    transition: all 0.4s ease;
+  }
+  nav.scrolled {
+    padding: 16px 48px;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(212,43,43,0.2);
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none;
+  }
+  .logo-mark {
+    width: 38px; height: 38px;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-mark svg { width: 38px; height: 38px; }
+  .logo-text {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--white);
+  }
+  .logo-text span { color: var(--red); }
+  .nav-links {
+    display: flex; align-items: center; gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; font-weight: 600;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(245,240,235,0.7);
+    text-decoration: none;
+    transition: color 0.2s;
+    position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: -3px; left: 0;
+    width: 0; height: 1px; background: var(--red);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--white); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--white) !important;
+    background: var(--red);
+    padding: 10px 24px;
+    text-decoration: none;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+    transition: background 0.2s;
+  }
+  .nav-cta:hover { background: var(--red-bright) !important; }
+  .nav-cta::after { display: none !important; }
+
+  /* HERO */
+  .hero {
+    position: relative; height: 100vh; min-height: 700px;
+    display: flex; align-items: center; overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 70% 50%, rgba(212,43,43,0.12) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 60% at 20% 80%, rgba(212,43,43,0.06) 0%, transparent 60%);
+  }
+  .hero-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(212,43,43,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(212,43,43,0.06) 1px, transparent 1px);
+    background-size: 60px 60px;
+    animation: gridDrift 20s ease-in-out infinite alternate;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse at center, black 30%, transparent 80%);
+  }
+  @keyframes gridDrift { from { transform: translate(0,0); } to { transform: translate(-30px,-20px); } }
+
+  .hero-bg-word {
+    position: absolute; bottom: -4%; right: -2%;
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(140px, 20vw, 260px);
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(212,43,43,0.08);
+    line-height: 1; pointer-events: none; user-select: none; letter-spacing: -4px;
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    padding: 0 8vw; max-width: 900px;
+  }
+  .hero-eyebrow {
+    display: flex; align-items: center; gap: 16px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+  .hero-eyebrow-line { width: 40px; height: 1px; background: var(--red); }
+  .hero-eyebrow-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px; font-weight: 600; letter-spacing: 4px;
+    text-transform: uppercase; color: var(--red);
+  }
+  .hero-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(72px, 11vw, 148px);
+    line-height: 0.92; letter-spacing: -1px; color: var(--white);
+    animation: fadeUp 0.9s ease 0.35s both;
+  }
+  .hero-title .outline { -webkit-text-stroke: 2px var(--white); color: transparent; }
+  .hero-title .red { color: var(--red); }
+  .hero-subtitle {
+    margin-top: 32px; font-size: 16px; font-weight: 300;
+    color: rgba(245,240,235,0.6); line-height: 1.7; max-width: 440px;
+    letter-spacing: 0.3px; animation: fadeUp 0.9s ease 0.5s both;
+  }
+  .hero-actions {
+    display: flex; align-items: center; gap: 24px;
+    margin-top: 48px; animation: fadeUp 0.9s ease 0.65s both;
+  }
+  .hero-stats {
+    position: absolute; bottom: 48px; left: 8vw; right: 8vw;
+    display: flex; align-items: center; z-index: 2;
+    animation: fadeUp 0.9s ease 0.8s both;
+  }
+  .stat-item {
+    flex: 1; padding: 24px 32px;
+    border-left: 1px solid rgba(212,43,43,0.2);
+  }
+  .stat-item:first-child { border-left: none; padding-left: 0; }
+  .stat-number {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 48px; color: var(--red); line-height: 1;
+  }
+  .stat-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 600; letter-spacing: 3px;
+    text-transform: uppercase; color: rgba(245,240,235,0.4); margin-top: 4px;
+  }
+  .scroll-indicator {
+    position: absolute; right: 48px; top: 50%;
+    transform: translateY(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    z-index: 2; animation: fadeUp 1s ease 1s both;
+  }
+  .scroll-text {
+    font-family: 'Barlow Condensed', sans-serif; font-size: 10px;
+    font-weight: 600; letter-spacing: 3px; text-transform: uppercase;
+    color: rgba(245,240,235,0.3); writing-mode: vertical-rl;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, rgba(212,43,43,0.6), transparent);
+    animation: scrollPulse 2s ease infinite;
+  }
+  @keyframes scrollPulse {
+    0%,100% { opacity: 0.3; } 50% { opacity: 1; }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* BUTTONS */
+  .btn-primary {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--white); background: var(--red); padding: 16px 40px;
+    text-decoration: none;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all 0.2s; display: inline-block;
+  }
+  .btn-primary:hover { background: var(--red-bright); transform: translateY(-2px); }
+  .btn-ghost {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 14px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase;
+    color: rgba(245,240,235,0.7); text-decoration: none;
+    display: flex; align-items: center; gap: 10px; transition: color 0.2s;
+  }
+  .btn-ghost:hover { color: var(--white); }
+  .btn-ghost-arrow {
+    width: 32px; height: 1px; background: rgba(245,240,235,0.4); position: relative;
+    transition: width 0.3s, background 0.3s;
+  }
+  .btn-ghost-arrow::after {
+    content: ''; position: absolute; right: 0; top: -3px;
+    width: 7px; height: 7px;
+    border-right: 1px solid rgba(245,240,235,0.4);
+    border-top: 1px solid rgba(245,240,235,0.4);
+    transform: rotate(45deg);
+    transition: border-color 0.3s;
+  }
+  .btn-ghost:hover .btn-ghost-arrow { width: 48px; background: var(--red); }
+  .btn-ghost:hover .btn-ghost-arrow::after { border-color: var(--red); }
+
+  /* SECTIONS */
+  .section-label { display: flex; align-items: center; gap: 16px; margin-bottom: 20px; }
+  .section-label-line { width: 32px; height: 1px; background: var(--red); }
+  .section-label-text {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px; font-weight: 600; letter-spacing: 4px; text-transform: uppercase; color: var(--red);
+  }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(48px, 7vw, 88px); line-height: 0.95; letter-spacing: -0.5px;
+  }
+
+  /* CLUBS */
+  .clubs { padding: 120px 8vw; background: var(--black); }
+  .clubs-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 64px; }
+  .clubs-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; background: rgba(212,43,43,0.15); }
+  .club-card {
+    position: relative; aspect-ratio: 3/4; overflow: hidden; cursor: none;
+    background: var(--black-light);
+  }
+  .club-card-bg { position: absolute; inset: 0; transition: transform 0.6s ease; }
+  .club-card:hover .club-card-bg { transform: scale(1.08); }
+  .club-card:nth-child(1) .club-card-bg { background: linear-gradient(160deg, #1e0808 0%, #300e0e 60%, #0a0606 100%); }
+  .club-card:nth-child(2) .club-card-bg { background: linear-gradient(160deg, #0a0c18 0%, #151a30 60%, #080a10 100%); }
+  .club-card:nth-child(3) .club-card-bg { background: linear-gradient(160deg, #0c1408 0%, #162010 60%, #080c06 100%); }
+  .club-card:nth-child(4) .club-card-bg { background: linear-gradient(160deg, #180808 0%, #260c0c 60%, #0e0606 100%); }
+  .club-card:nth-child(5) .club-card-bg { background: linear-gradient(160deg, #0c0c1e 0%, #181828 60%, #0a0a14 100%); }
+  .club-card-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(10,10,10,0.97) 0%, rgba(10,10,10,0.2) 55%, transparent 100%);
+  }
+  .club-card-accent {
+    position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: var(--red); transform: scaleX(0); transform-origin: left;
+    transition: transform 0.5s ease;
+  }
+  .club-card:hover .club-card-accent { transform: scaleX(1); }
+  .club-card-content { position: absolute; bottom: 0; left: 0; right: 0; padding: 24px 20px; }
+  .club-number {
+    font-family: 'Bebas Neue', sans-serif; font-size: 11px; letter-spacing: 3px;
+    color: var(--red); margin-bottom: 6px; opacity: 0.8;
+  }
+  .club-name { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1px; line-height: 1; margin-bottom: 4px; }
+  .club-zip { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 1.5px; color: rgba(245,240,235,0.4); }
+  .club-arrow {
+    position: absolute; top: 20px; right: 20px;
+    width: 32px; height: 32px; border: 1px solid rgba(212,43,43,0.4);
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; transform: translateY(8px); transition: all 0.3s ease;
+  }
+  .club-arrow svg { width: 14px; height: 14px; stroke: var(--red); }
+  .club-card:hover .club-arrow { opacity: 1; transform: translateY(0); }
+  .club-new-badge {
+    position: absolute; top: 16px; left: 16px;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 10px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase; color: var(--red);
+    background: rgba(212,43,43,0.12); border: 1px solid rgba(212,43,43,0.3);
+    padding: 4px 10px;
+  }
+
+  /* ABONNEMENTS */
+  .abonnements {
+    padding: 120px 8vw; background: var(--black-mid);
+    position: relative; overflow: hidden;
+  }
+  .abonnements::before {
+    content: 'PASS'; position: absolute; top: -5%; right: -3%;
+    font-family: 'Bebas Neue', sans-serif; font-size: 300px;
+    color: transparent; -webkit-text-stroke: 1px rgba(212,43,43,0.04);
+    pointer-events: none; line-height: 1;
+  }
+  .plans-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin-top: 64px; background: rgba(212,43,43,0.1); }
+  .plan-card {
+    background: var(--black); padding: 48px 40px;
+    position: relative; transition: transform 0.3s ease;
+  }
+  .plan-card:hover { transform: translateY(-4px); z-index: 2; }
+  .plan-card.featured { background: var(--red-dark); border-top: 3px solid var(--red-bright); }
+  .plan-badge {
+    display: inline-block; font-family: 'Barlow Condensed', sans-serif;
+    font-size: 10px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--red); border: 1px solid rgba(212,43,43,0.4); padding: 4px 12px; margin-bottom: 24px;
+  }
+  .plan-card.featured .plan-badge { color: var(--white); border-color: rgba(245,240,235,0.4); background: rgba(255,255,255,0.1); }
+  .plan-name { font-family: 'Bebas Neue', sans-serif; font-size: 36px; letter-spacing: 1px; margin-bottom: 8px; }
+  .plan-price { display: flex; align-items: baseline; gap: 4px; margin: 28px 0; }
+  .plan-price-amount { font-family: 'Bebas Neue', sans-serif; font-size: 64px; color: var(--red-bright); line-height: 1; }
+  .plan-card.featured .plan-price-amount { color: var(--white); }
+  .plan-price-unit { font-family: 'Barlow Condensed', sans-serif; font-size: 16px; font-weight: 400; color: rgba(245,240,235,0.5); letter-spacing: 1px; }
+  .plan-desc { font-size: 14px; font-weight: 300; color: rgba(245,240,235,0.55); line-height: 1.6; margin-bottom: 36px; }
+  .plan-card.featured .plan-desc { color: rgba(245,240,235,0.75); }
+  .plan-features { list-style: none; display: flex; flex-direction: column; gap: 12px; margin-bottom: 40px; }
+  .plan-features li {
+    display: flex; align-items: center; gap: 12px;
+    font-family: 'Barlow Condensed', sans-serif; font-size: 15px;
+    font-weight: 400; letter-spacing: 0.5px; color: rgba(245,240,235,0.75);
+  }
+  .plan-features li::before { content: ''; width: 16px; height: 1px; background: var(--red); flex-shrink: 0; }
+  .plan-card.featured .plan-features li { color: rgba(245,240,235,0.9); }
+  .plan-card.featured .plan-features li::before { background: rgba(245,240,235,0.6); }
+  .plan-cta {
+    display: block; font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+    text-decoration: none; text-align: center; padding: 16px; transition: all 0.2s;
+  }
+  .plan-card:not(.featured) .plan-cta { color: var(--white); border: 1px solid rgba(212,43,43,0.4); }
+  .plan-card:not(.featured) .plan-cta:hover { background: var(--red); border-color: var(--red); }
+  .plan-card.featured .plan-cta { background: var(--white); color: var(--black); clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%); }
+  .plan-card.featured .plan-cta:hover { background: rgba(255,255,255,0.88); }
+
+  /* COURS */
+  .cours { padding: 120px 8vw; background: var(--black); }
+  .cours-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 64px; }
+  .cours-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .cours-card {
+    position: relative; padding: 36px 28px;
+    background: var(--black-light); border: 1px solid rgba(255,255,255,0.04);
+    overflow: hidden; cursor: none; transition: border-color 0.3s, transform 0.3s;
+  }
+  .cours-card:hover { border-color: rgba(212,43,43,0.3); transform: translateY(-3px); }
+  .cours-card-glow {
+    position: absolute; top: -40%; left: -40%; width: 80%; height: 80%;
+    background: radial-gradient(circle, rgba(212,43,43,0.15) 0%, transparent 70%);
+    opacity: 0; transition: opacity 0.5s;
+  }
+  .cours-card:hover .cours-card-glow { opacity: 1; }
+  .cours-icon { width: 44px; height: 44px; margin-bottom: 24px; color: var(--red); }
+  .cours-name { font-family: 'Bebas Neue', sans-serif; font-size: 26px; letter-spacing: 1px; margin-bottom: 12px; }
+  .cours-desc { font-size: 13px; font-weight: 300; color: rgba(245,240,235,0.5); line-height: 1.65; margin-bottom: 24px; }
+  .cours-intensity { display: flex; align-items: center; gap: 6px; }
+  .intensity-label { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; letter-spacing: 2px; color: rgba(245,240,235,0.3); margin-right: 4px; }
+  .intensity-dot { width: 6px; height: 6px; border-radius: 50%; background: rgba(212,43,43,0.2); }
+  .intensity-dot.active { background: var(--red); }
+  .cours-card-number {
+    position: absolute; top: 20px; right: 20px;
+    font-family: 'Bebas Neue', sans-serif; font-size: 56px;
+    color: rgba(255,255,255,0.03); line-height: 1; pointer-events: none;
+  }
+
+  /* CTA */
+  .cta-section {
+    padding: 160px 8vw; background: var(--black-mid);
+    text-align: center; position: relative; overflow: hidden;
+  }
+  .cta-section::before {
+    content: ''; position: absolute; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 50% 50%, rgba(212,43,43,0.1) 0%, transparent 70%);
+  }
+  .cta-section .section-label { justify-content: center; }
+  .cta-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(56px, 9vw, 120px); line-height: 0.92;
+    margin: 24px 0 40px; position: relative; z-index: 1;
+  }
+  .cta-title .outline { -webkit-text-stroke: 2px rgba(245,240,235,0.35); color: transparent; }
+  .cta-sub { font-size: 16px; font-weight: 300; color: rgba(245,240,235,0.5); max-width: 440px; margin: 0 auto 48px; line-height: 1.7; position: relative; z-index: 1; }
+  .cta-actions { display: flex; align-items: center; justify-content: center; gap: 24px; position: relative; z-index: 1; }
+
+  /* FOOTER */
+  footer { padding: 80px 8vw 40px; background: var(--black); border-top: 1px solid rgba(212,43,43,0.15); }
+  .footer-top { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 64px; }
+  .footer-brand p { font-size: 14px; font-weight: 300; color: rgba(245,240,235,0.4); line-height: 1.7; margin-top: 20px; max-width: 260px; }
+  .footer-col-title { font-family: 'Barlow Condensed', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: rgba(245,240,235,0.3); margin-bottom: 20px; }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-links a { font-family: 'Barlow Condensed', sans-serif; font-size: 15px; font-weight: 400; letter-spacing: 0.5px; color: rgba(245,240,235,0.55); text-decoration: none; transition: color 0.2s; }
+  .footer-links a:hover { color: var(--white); }
+  .footer-bottom { display: flex; align-items: center; justify-content: space-between; padding-top: 32px; border-top: 1px solid rgba(255,255,255,0.05); }
+  .footer-copy { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 400; letter-spacing: 1px; color: rgba(245,240,235,0.25); }
+  .footer-socials { display: flex; gap: 12px; }
+  .social-link { width: 36px; height: 36px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; text-decoration: none; color: rgba(245,240,235,0.5); font-family: 'Barlow Condensed', sans-serif; font-size: 12px; font-weight: 700; transition: all 0.2s; }
+  .social-link:hover { border-color: var(--red); color: var(--red); }
+
+  .divider { width: 100%; height: 1px; background: linear-gradient(to right, transparent, var(--red), transparent); opacity: 0.25; }
+
+  /* Reveal */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  @media (max-width: 900px) {
+    nav { padding: 20px 24px; }
+    .nav-links { display: none; }
+    .hero-content { padding: 0 24px; }
+    .hero-stats { left: 24px; right: 24px; bottom: 32px; flex-wrap: wrap; }
+    .stat-item { padding: 12px 20px; }
+    .scroll-indicator { display: none; }
+    .clubs { padding: 80px 24px; }
+    .clubs-grid { grid-template-columns: repeat(2, 1fr); }
+    .clubs-grid .club-card:last-child { grid-column: span 2; aspect-ratio: 5/2; }
+    .abonnements { padding: 80px 24px; }
+    .plans-grid { grid-template-columns: 1fr; }
+    .cours { padding: 80px 24px; }
+    .cours-grid { grid-template-columns: repeat(2, 1fr); }
+    .cta-section { padding: 100px 24px; }
+    footer { padding: 60px 24px 32px; }
+    .footer-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <div class="logo-mark">
+      <svg viewBox="0 0 38 38" fill="none">
+        <polygon points="19,3 35,33 3,33" stroke="#D42B2B" stroke-width="2" fill="none"/>
+        <polygon points="19,11 28,27 10,27" stroke="#D42B2B" stroke-width="1" fill="rgba(212,43,43,0.15)"/>
+        <line x1="3" y1="33" x2="19" y2="33" stroke="#D42B2B" stroke-width="2"/>
+        <line x1="19" y1="33" x2="35" y2="33" stroke="#FFFFFF" stroke-width="2"/>
+      </svg>
+    </div>
+    <span class="logo-text">A<span>FIT</span> GYM</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#clubs">Nos clubs</a></li>
+    <li><a href="#abonnements">Abonnements</a></li>
+    <li><a href="#cours">Cours collectifs</a></li>
+    <li><a href="#seance">Séance à la carte</a></li>
+    <li><a href="#abonnements" class="nav-cta">Commencer</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-bg-word">CHAMPION</div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-line"></div>
+      <span class="hero-eyebrow-text">5 clubs — France</span>
+    </div>
+    <h1 class="hero-title">
+      WELCOME<br>
+      <span class="outline">HOME</span><br>
+      <span class="red">CHAMPION</span>
+    </h1>
+    <p class="hero-subtitle">
+      Rejoins une communauté d'athlètes qui repoussent leurs limites chaque jour. Équipements premium, coachs experts, résultats réels.
+    </p>
+    <div class="hero-actions">
+      <a href="#abonnements" class="btn-primary">Rejoindre maintenant</a>
+      <a href="#clubs" class="btn-ghost">
+        <div class="btn-ghost-arrow"></div>
+        Voir nos clubs
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-item">
+      <div class="stat-number">5</div>
+      <div class="stat-label">Clubs</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">24/7</div>
+      <div class="stat-label">Accès</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">50+</div>
+      <div class="stat-label">Cours / semaine</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-number">0€</div>
+      <div class="stat-label">Frais d'inscription</div>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <span class="scroll-text">Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<section class="clubs" id="clubs">
+  <div class="clubs-header reveal">
+    <div>
+      <div class="section-label">
+        <div class="section-label-line"></div>
+        <span class="section-label-text">Nos clubs</span>
+      </div>
+      <h2 class="section-title">TROUVE TON<br>FUTUR CLUB</h2>
+    </div>
+    <a href="#" class="btn-ghost" style="margin-bottom:12px;">
+      <div class="btn-ghost-arrow"></div>
+      Tous les clubs
+    </a>
+  </div>
+
+  <div class="clubs-grid reveal">
+    <div class="club-card">
+      <div class="club-card-bg"></div>
+      <div class="club-card-overlay"></div>
+      <div class="club-card-accent"></div>
+      <div class="club-arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </div>
+      <div class="club-card-content">
+        <div class="club-number">01</div>
+        <div class="club-name">Biscarrosse</div>
+        <div class="club-zip">40600 — Landes</div>
+      </div>
+    </div>
+    <div class="club-card">
+      <div class="club-card-bg"></div>
+      <div class="club-card-overlay"></div>
+      <div class="club-card-accent"></div>
+      <div class="club-arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </div>
+      <div class="club-card-content">
+        <div class="club-number">02</div>
+        <div class="club-name">Mios</div>
+        <div class="club-zip">33380 — Gironde</div>
+      </div>
+    </div>
+    <div class="club-card">
+      <div class="club-card-bg"></div>
+      <div class="club-card-overlay"></div>
+      <div class="club-card-accent"></div>
+      <div class="club-arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </div>
+      <div class="club-card-content">
+        <div class="club-number">03</div>
+        <div class="club-name">Saint-Raphaël</div>
+        <div class="club-zip">83700 — Var</div>
+      </div>
+    </div>
+    <div class="club-card">
+      <div class="club-card-bg"></div>
+      <div class="club-card-overlay"></div>
+      <div class="club-card-accent"></div>
+      <div class="club-arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </div>
+      <div class="club-card-content">
+        <div class="club-number">04</div>
+        <div class="club-name">La Teste-de-Buch</div>
+        <div class="club-zip">33260 — Gironde</div>
+      </div>
+    </div>
+    <div class="club-card">
+      <div class="club-card-bg"></div>
+      <div class="club-card-overlay"></div>
+      <div class="club-card-accent" style="background:var(--red-bright);"></div>
+      <div class="club-new-badge">Nouveau</div>
+      <div class="club-arrow">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+      </div>
+      <div class="club-card-content">
+        <div class="club-number">05</div>
+        <div class="club-name">Cannes</div>
+        <div class="club-zip">06110 — Alpes-Maritimes</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="abonnements" id="abonnements">
+  <div class="reveal">
+    <div class="section-label">
+      <div class="section-label-line"></div>
+      <span class="section-label-text">Tarifs</span>
+    </div>
+    <h2 class="section-title">CHOISIS<br>TON PASS</h2>
+  </div>
+
+  <div class="plans-grid reveal">
+    <div class="plan-card">
+      <div class="plan-badge">Découverte</div>
+      <div class="plan-name">Séance à la carte</div>
+      <p class="plan-desc">Viens tester sans engagement. Accès complet à l'équipement de ton club pour une séance.</p>
+      <div class="plan-price">
+        <span class="plan-price-amount">12</span>
+        <span class="plan-price-unit">€ / séance</span>
+      </div>
+      <ul class="plan-features">
+        <li>Accès salle libre</li>
+        <li>Vestiaires & douches</li>
+        <li>Aucun engagement</li>
+        <li>1 club au choix</li>
+      </ul>
+      <a href="#" class="plan-cta">Réserver une séance</a>
+    </div>
+    <div class="plan-card featured">
+      <div class="plan-badge">Le plus populaire</div>
+      <div class="plan-name">Pass Mensuel</div>
+      <p class="plan-desc">L'abonnement idéal pour progresser régulièrement. Sans engagement, résiliable à tout moment.</p>
+      <div class="plan-price">
+        <span class="plan-price-amount">29</span>
+        <span class="plan-price-unit">€ / mois</span>
+      </div>
+      <ul class="plan-features">
+        <li>Accès illimité à 1 club</li>
+        <li>Cours collectifs inclus</li>
+        <li>Application mobile</li>
+        <li>Sans engagement</li>
+      </ul>
+      <a href="#" class="plan-cta">S'abonner maintenant</a>
+    </div>
+    <div class="plan-card">
+      <div class="plan-badge">Premium</div>
+      <div class="plan-name">Pass Multi-Club</div>
+      <p class="plan-desc">Accès à tous nos clubs en France. Idéal si tu te déplaces souvent.</p>
+      <div class="plan-price">
+        <span class="plan-price-amount">49</span>
+        <span class="plan-price-unit">€ / mois</span>
+      </div>
+      <ul class="plan-features">
+        <li>Accès illimité — 5 clubs</li>
+        <li>Tous les cours inclus</li>
+        <li>Coaching personnalisé</li>
+        <li>Priorité réservation</li>
+      </ul>
+      <a href="#" class="plan-cta">Choisir ce pass</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="cours" id="cours">
+  <div class="cours-header reveal">
+    <div>
+      <div class="section-label">
+        <div class="section-label-line"></div>
+        <span class="section-label-text">Cours collectifs</span>
+      </div>
+      <h2 class="section-title">ENTRAÎNE-TOI<br>EN GROUPE</h2>
+    </div>
+    <a href="#" class="btn-ghost" style="margin-bottom:12px;">
+      <div class="btn-ghost-arrow"></div>
+      Voir le planning
+    </a>
+  </div>
+
+  <div class="cours-grid reveal">
+    <div class="cours-card">
+      <div class="cours-card-glow"></div>
+      <div class="cours-card-number">01</div>
+      <svg class="cours-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+        <rect x="8" y="8" width="12" height="12" rx="1"/>
+        <rect x="24" y="8" width="12" height="12" rx="1"/>
+        <rect x="8" y="24" width="12" height="12" rx="1"/>
+        <rect x="24" y="24" width="12" height="12" rx="1"/>
+        <line x1="14" y1="8" x2="14" y2="36"/>
+        <line x1="30" y1="8" x2="30" y2="36"/>
+        <line x1="8" y1="14" x2="36" y2="14"/>
+        <line x1="8" y1="30" x2="36" y2="30"/>
+      </svg>
+      <div class="cours-name">CrossFit</div>
+      <p class="cours-desc">Entraînements fonctionnels haute intensité pour développer force, endurance et agilité.</p>
+      <div class="cours-intensity">
+        <span class="intensity-label">Intensité</span>
+        <div class="intensity-dot active"></div>
+        <div class="intensity-dot active"></div>
+        <div class="intensity-dot active"></div>
+        <div class="intensity-dot active"></div>
+        <div class="intensity-dot"></div>
+      </div>
+    </div>
+    <div class="cours-card">
+      <div class="cours-card-glow"></div>
+      <div class="cours-card-number">02</div>
+      <svg class="cours-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+        <circle cx="22" cy="22" r="14"/>
+        <circle cx="22" cy="22" r="6"/>
+        <line x1="22" y1="4" x2="22" y2="10"/>
+        <line x1="22" y1="34" x2="22" y2="40"/>
+        <line x1="4" y1="22" x2="10" y2="22"/>
+        <line x1="34" y1="22" x2="40" y2="22"/>
+      </svg>
+      <div class="cours-name">Cycle</div>
+      <p class="cours-desc">Sessions cardio intenses sur vélos immersifs. Musique, lumières et coach pour tout donner.</p>
+      <div class="cours-intensity">
+        <span class="intensity-label">Intensité</span>
+        <div class="intensity-dot active"></div>
+        <div class="intensity-dot active"></div>
+        <div class="intensity-dot active"></div>
+        <div class="intensity-dot"></div>
+        <div class="intensity-dot"></div>
+      </div>
+    </div>
+    <div class="cours-card">
+      <div class="cours-card-glow"></div>
+      <div class="cours-card-number">03</div>
+      <svg class="cours-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+        <line x1="6" y1="22" x2="38" y2="22"/>
+        <rect x="12" y="14" width="8" height="16" rx="1"/>
+        <rect x="24" y="14" width="8" height="16" rx="1"/>
+        <line x1="6" y1="14" x2="12" y2="14"/>
+        <line x1="6" y1="30" x2="12" y2="30"/>
+        <line x1="32" y1="14" x2="38" y2="14"/>
+        <line x1="32" y1="30" x2="38" y2="30"/>
+      </svg>
+      <div class="cours-name">Musculation</div>
+      <p class="cours-desc">Développe ta force et ta masse musculaire avec des programmes progressifs encadrés par des experts.</p>
+      <div class="cours-intensity">
+        <span class="intensity-label">Intensité</span>
+        <div class="intensity-dot active"></div>
+        <div class="intensity-dot active"></div>
+        <div class="intensity-dot active"></div>
+        <div class="intensity-dot active"></div>
+        <div class="intensity-dot active"></div>
+      </div>
+    </div>
+    <div class="cours-card">
+      <div class="cours-card-glow"></div>
+      <div class="cours-card-number">04</div>
+      <svg class="cours-icon" viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+        <path d="M22 38c-10-7-18-15-18-23a10 10 0 0 1 18-6 10 10 0 0 1 18 6c0 8-8 16-18 23z"/>
+      </svg>
+      <div class="cours-name">Yoga & Mobilité</div>
+      <p class="cours-desc">Récupération active, souplesse et équilibre mental. Le contrepoids parfait à tes sessions intenses.</p>
+      <div class="cours-intensity">
+        <span class="intensity-label">Intensité</span>
+        <div class="intensity-dot active"></div>
+        <div class="intensity-dot active"></div>
+        <div class="intensity-dot"></div>
+        <div class="intensity-dot"></div>
+        <div class="intensity-dot"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-section" id="seance">
+  <div class="section-label">
+    <div class="section-label-line"></div>
+    <span class="section-label-text">Commence dès aujourd'hui</span>
+  </div>
+  <h2 class="cta-title">
+    PRÊT À<br>
+    <span class="outline">DÉPASSER</span><br>
+    TES LIMITES ?
+  </h2>
+  <p class="cta-sub">Rejoins des milliers de membres qui ont choisi AFIT GYM pour transformer leur corps et leur mindset.</p>
+  <div class="cta-actions">
+    <a href="#abonnements" class="btn-primary">S'abonner maintenant</a>
+    <a href="#clubs" class="btn-ghost">
+      <div class="btn-ghost-arrow"></div>
+      Trouver mon club
+    </a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a href="#" class="nav-logo">
+        <div class="logo-mark">
+          <svg viewBox="0 0 38 38" fill="none">
+            <polygon points="19,3 35,33 3,33" stroke="#D42B2B" stroke-width="2" fill="none"/>
+            <polygon points="19,11 28,27 10,27" stroke="#D42B2B" stroke-width="1" fill="rgba(212,43,43,0.15)"/>
+            <line x1="3" y1="33" x2="19" y2="33" stroke="#D42B2B" stroke-width="2"/>
+            <line x1="19" y1="33" x2="35" y2="33" stroke="#FFFFFF" stroke-width="2"/>
+          </svg>
+        </div>
+        <span class="logo-text">A<span>FIT</span> GYM</span>
+      </a>
+      <p>Welcome Home, Champion. Une chaîne de clubs de fitness nouvelle génération, conçue pour performer.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Nos clubs</div>
+      <ul class="footer-links">
+        <li><a href="#">Biscarrosse</a></li>
+        <li><a href="#">Mios</a></li>
+        <li><a href="#">Saint-Raphaël</a></li>
+        <li><a href="#">La Teste-de-Buch</a></li>
+        <li><a href="#">Cannes <span style="color:var(--red);font-size:10px;letter-spacing:1px;margin-left:4px;">NEW</span></a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Offres</div>
+      <ul class="footer-links">
+        <li><a href="#">Nos abonnements</a></li>
+        <li><a href="#">Séance à la carte</a></li>
+        <li><a href="#">Cours collectifs</a></li>
+        <li><a href="#">Coaching privé</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Info</div>
+      <ul class="footer-links">
+        <li><a href="#">À propos</a></li>
+        <li><a href="#">Recrutement</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Mentions légales</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 AFIT GYM — Tous droits réservés</span>
+    <div class="footer-socials">
+      <a href="#" class="social-link">FB</a>
+      <a href="#" class="social-link">IG</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+  });
+  (function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animRing);
+  })();
+
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 60));
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); observer.unobserve(e.target); }
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  document.querySelectorAll('.club-card, .cours-card, .plan-card, .btn-primary, .nav-cta').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursor.style.width = '18px'; cursor.style.height = '18px';
+      ring.style.width = '54px'; ring.style.height = '54px';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursor.style.width = '10px'; cursor.style.height = '10px';
+      ring.style.width = '36px'; ring.style.height = '36px';
+    });
+  });
+
+  const bgWord = document.querySelector('.hero-bg-word');
+  window.addEventListener('scroll', () => {
+    if (bgWord) bgWord.style.transform = `translateY(${scrollY * 0.3}px)`;
+  });
+</script>
+</body>
+</html>
